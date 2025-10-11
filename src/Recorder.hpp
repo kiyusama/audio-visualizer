@@ -11,7 +11,7 @@ class Recorder {
 public:
   Recorder(int bufferSize);
   ~Recorder();
-  void read(std::vector<int16_t> buffer);
+  void read(std::vector<float> &buffer);
 
 private:
   pa_buffer_attr attr;

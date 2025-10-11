@@ -22,15 +22,12 @@ int main() {
   std::vector<float> hInput(N);
   std::vector<cufftComplex> hOutput(N / 2 + 1);
 
-  // 録音用バッファ
-  std::vector<int16_t> buffer(N);
-
   while (true) {
-    recorder.read(buffer);
+    recorder.read(hInput);
 
     // int16_tからfloatに変換
     for (int i = 0; i < N; ++i) {
-      hInput[i] = (static_cast<float>(buffer[i]));
+      hInput[i] = (static_cast<float>(hInput[i]));
     }
 
     // GPUに転送
