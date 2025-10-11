@@ -1,8 +1,6 @@
 #include <cufft.h>
 #include <iostream>
 #include <ostream>
-#include <pulse/error.h>
-#include <pulse/simple.h>
 #include <vector>
 
 int main() {
@@ -63,7 +61,6 @@ int main() {
   }
 
   pa_simple_free(s);
-
   cufftDestroy(plan);
   cudaFree(dInput);
   cudaFree(dOutput);
