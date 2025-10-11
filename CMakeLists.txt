@@ -28,6 +28,7 @@ pkg_check_modules(PULSE REQUIRED libpulse-simple)
 # ソースファイル
 set(SOURCES
     src/main.cu
+    src/Recorder.cpp
 )
 
 # 実行ファイルの作成
