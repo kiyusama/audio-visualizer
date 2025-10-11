@@ -41,6 +41,7 @@ target_include_directories(${PROJECT_NAME} PRIVATE
   ${NCURSES_INSTALL_DIR}/include
 )
 target_link_libraries(${PROJECT_NAME} PRIVATE
+  CUDA::cufft
   CUDA::cudart
   ${PULSE_LIBRARIES}
   ${NCURSES_INSTALL_DIR}/lib/libncurses.so
