@@ -5,7 +5,9 @@
 
 class WindowFunction {
 public:
-  WindowFunction(int bufferSize, float *dInput);
+  WindowFunction(int bufferSize);
+  ~WindowFunction();
+  void mulWindow(float *dInput);
 
 private:
   int bufferSize;
@@ -13,7 +15,7 @@ private:
   int gridSize;
   float *hanWindow;
 
-  void setupHan(float *dInput);
+  void setupHan();
 };
 
 #endif // !WINDOWFUNCTION_CUH

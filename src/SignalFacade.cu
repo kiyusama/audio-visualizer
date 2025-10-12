@@ -3,8 +3,9 @@
 #include <iostream>
 
 SignalFacade::SignalFacade(int bufferSize)
-    : recorder(bufferSize), bufferSize(bufferSize), hInput(bufferSize),
-      hOutput(bufferSize / 2 + 1) {
+    : recorder(bufferSize), windowFunction(bufferSize), bufferSize(bufferSize),
+      hInput(bufferSize), hOutput(bufferSize / 2 + 1) {
+
   cufftPlan1d(&plan, bufferSize, CUFFT_R2C, 1);
   cudaMalloc((void **)&dInput, sizeof(float) * bufferSize);
   cudaMalloc((void **)&dOutput, sizeof(cufftComplex) * (bufferSize / 2 + 1));
@@ -14,6 +15,11 @@ SignalFacade::~SignalFacade() {
   cufftDestroy(plan);
   cudaFree(dInput);
   cudaFree(dOutput);
+}
+
+void SignalFacade::window() {
+  // 窓関数かけ合わせ
+  windowFunction.mulWindow(dInput);
 }
 
 void SignalFacade::soundToBar() {
@@ -33,8 +39,6 @@ void SignalFacade::soundToBar() {
 
   std::cout << hOutput[bufferSize / 2].x << std::endl;
 }
-
-void SignalFacade::window() {}
 
 void SignalFacade::fourier() {
   // fft実行

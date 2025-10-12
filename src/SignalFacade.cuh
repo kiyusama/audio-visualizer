@@ -2,6 +2,7 @@
 #define SIGNALFACADE_HPP
 
 #include "Recorder.hpp"
+#include "WindowFunction.cuh"
 #include <cufft.h>
 #include <vector>
 
@@ -16,6 +17,7 @@ private:
   void fourier();
 
   Recorder recorder;
+  WindowFunction windowFunction;
   int bufferSize;
   cufftHandle plan;
   // GPU用入出力
