@@ -28,6 +28,7 @@ pkg_check_modules(PULSE REQUIRED libpulse-simple)
 # ソースファイル
 set(SOURCES
     src/main.cu
+    src/SignalFacade.cu
     src/Recorder.cpp
 )
 
