@@ -17,11 +17,6 @@ SignalFacade::~SignalFacade() {
   cudaFree(dOutput);
 }
 
-void SignalFacade::window() {
-  // 窓関数かけ合わせ
-  windowFunction.mulWindow(dInput);
-}
-
 void SignalFacade::soundToBar() {
   recorder.read(hInput);
 
@@ -38,6 +33,11 @@ void SignalFacade::soundToBar() {
              cudaMemcpyDeviceToHost);
 
   std::cout << hOutput[bufferSize / 2].x << std::endl;
+}
+
+void SignalFacade::window() {
+  // 窓関数かけ合わせ
+  windowFunction.mulWindow(dInput);
 }
 
 void SignalFacade::fourier() {

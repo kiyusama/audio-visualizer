@@ -10,12 +10,12 @@ public:
   void mulWindow(float *dInput);
 
 private:
+  void setupHan();
+
   int bufferSize;
   int blockSize;
   int gridSize;
   float *hanWindow;
-
-  void setupHan();
 };
 
 #endif // !WINDOWFUNCTION_CUH
