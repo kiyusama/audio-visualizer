@@ -1,26 +1,12 @@
 #include "Recorder.hpp"
-#include <cufft.h>
+#include "SignalFacade.cuh"
 #include <iostream>
-#include <ostream>
-#include <vector>
 
 int main() {
-  int N = 1024;
+  constexpr int BUFFER_SIZE = 1024;
 
-  Recorder recorder(N);
-
-  cufftHandle plan;
-  cufftPlan1d(&plan, N, CUFFT_R2C, 1);
-
-  // GPU用出入力
-  float *dInput;
-  cufftComplex *dOutput;
-  cudaMalloc((void **)&dInput, sizeof(float) * N);
-  cudaMalloc((void **)&dOutput, sizeof(cufftComplex) * (N / 2 + 1));
-
-  // CPU用出入力
-  std::vector<float> hInput(N);
-  std::vector<cufftComplex> hOutput(N / 2 + 1);
+  Recorder recorder(BUFFER_SIZE);
+  SignalFacade signalFacede(BUFFER_SIZE);
 
   while (true) {
     recorder.read(hInput);
@@ -38,8 +24,4 @@ int main() {
 
     std::cout << hOutput[N / 2].x << std::endl;
   }
-
-  cufftDestroy(plan);
-  cudaFree(dInput);
-  cudaFree(dOutput);
 }
