@@ -5,12 +5,15 @@
 
 class WindowFunction {
 public:
-  WindowFunction(int bufferSize);
+  WindowFunction(int bufferSize, float *dInput);
 
 private:
+  int bufferSize;
+  int blockSize;
+  int gridSize;
   float *hanWindow;
 
-  void setupHan();
+  void setupHan(float *dInput);
 };
 
 #endif // !WINDOWFUNCTION_CUH
