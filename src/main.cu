@@ -25,11 +25,6 @@ int main() {
   while (true) {
     recorder.read(hInput);
 
-    // int16_tからfloatに変換
-    for (int i = 0; i < N; ++i) {
-      hInput[i] = (static_cast<float>(hInput[i]));
-    }
-
     // GPUに転送
     cudaMemcpy(dInput, hInput.data(), sizeof(float) * N,
                cudaMemcpyHostToDevice);
