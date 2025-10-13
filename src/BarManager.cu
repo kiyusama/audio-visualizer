@@ -30,9 +30,13 @@ void BarManager::setupBinningOffsets() {
   }
 }
 
-__global__ void toDecibelKernel(cufftComplex *dOutput, float *dDecibels) {
-
+__global__ void toDecibelKernel(cufftComplex *dOutput, float *dDecibels,
+                                int bufferSize) {
   int idx = blockIdx.x * blockDim.x + threadIdx.x;
+
+  // fft後の1/N正規化
+  dOutput[idx].x /= bufferSize;
+  dOutput[idx].y /= bufferSize;
 
   dDecibels[idx] = 10.0f * log10f(dOutput[idx].x * dOutput[idx].x +
                                   dOutput[idx].y * dOutput[idx].y + 1e-12f);
@@ -42,7 +46,7 @@ void BarManager::toDecibel(cufftComplex *dOutput) {
   // kernel関数に渡すため生のポインタを取り出す
   float *raw_ptr = thrust::raw_pointer_cast(dDecibels.data());
 
-  toDecibelKernel<<<gridSize, blockSize>>>(dOutput, raw_ptr);
+  toDecibelKernel<<<gridSize, blockSize>>>(dOutput, raw_ptr, bufferSize);
 
   applyBinning(dDecibels);
 }
