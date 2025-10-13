@@ -4,7 +4,7 @@
 
 SignalFacade::SignalFacade(int bufferSize, int sampleRate, int numBars)
     : recorder(bufferSize, sampleRate), windowFunction(bufferSize),
-      barManager(numBars, sampleRate), bufferSize(bufferSize),
+      barManager(numBars, bufferSize, sampleRate), bufferSize(bufferSize),
       sampleRate(sampleRate), numBars(numBars), hInput(bufferSize),
       hOutput(bufferSize / 2 + 1) {
 

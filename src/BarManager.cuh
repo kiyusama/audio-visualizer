@@ -5,10 +5,11 @@
 
 class BarManager {
 public:
-  BarManager(int numBars, int sampleRate);
+  BarManager(int numBars, int bufferSize, int sampleRate);
 
 private:
   int numBars;
+  int bufferSize;
   int sampleRate;
   std::vector<int> binningOffsets;
 
