@@ -31,7 +31,7 @@ void SignalFacade::soundToBar() {
 
   barManager.toBarHeight(dOutput, bars);
 
-  // std::cout << bars[15] << std::endl;
+  std::cout << bars[25] << std::endl;
 }
 
 void SignalFacade::window() {

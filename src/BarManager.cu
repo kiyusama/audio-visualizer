@@ -1,6 +1,5 @@
 #include "BarManager.cuh"
 #include <algorithm>
-#include <cmath>
 #include <cufft.h>
 #include <iostream>
 #include <thrust/device_ptr.h>
@@ -10,8 +9,8 @@
 
 BarManager::BarManager(int numBars, int bufferSize, int sampleRate, int height)
     : numBars(numBars), bufferSize(bufferSize), sampleRate(sampleRate),
-      height(height), binningOffsets(numBars + 1), dDecibels(bufferSize),
-      hMeans(numBars) {
+      height(height), binningOffsets(numBars + 1),
+      dDecibels(bufferSize / 2 + 1), hMeans(numBars) {
 
   blockSize = 256;
   gridSize = (bufferSize + blockSize - 1) / blockSize;
@@ -59,6 +58,11 @@ void BarManager::applyBinning(thrust::device_vector<float> dDecibels) {
 
     int begin = binningOffsets[i];
     int end = binningOffsets[i + 1];
+
+    // 0割を防ぐため幅1は保証
+    if (end <= begin) {
+      end = begin + 1;
+    }
 
     // 各ビンでの和
     float sum =
