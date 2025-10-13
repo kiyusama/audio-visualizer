@@ -3,13 +3,15 @@
 
 #include "BarManager.cuh"
 #include "Recorder.hpp"
+#include "Renderer.hpp"
 #include "WindowFunction.cuh"
 #include <cufft.h>
 #include <vector>
 
 class SignalFacade {
 public:
-  SignalFacade(int bufferSize, int sampleRate, int numBars, int height);
+  SignalFacade(int bufferSize, int sampleRate, int numBars, int height,
+               int width);
   ~SignalFacade();
   void soundToBar();
 
@@ -21,6 +23,7 @@ private:
   Recorder recorder;
   WindowFunction windowFunction;
   BarManager barManager;
+  Renderer renderer;
   int bufferSize;
   int sampleRate;
   int numBars;

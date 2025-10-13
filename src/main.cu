@@ -7,7 +7,7 @@ int main() {
   constexpr int WIDTH = 100;
   constexpr int HEIGHT = 30;
 
-  SignalFacade signalFacede(BUFFER_SIZE, SAMPLE_RATE, NUM_BARS, HEIGHT);
+  SignalFacade signalFacede(BUFFER_SIZE, SAMPLE_RATE, NUM_BARS, WIDTH, HEIGHT);
 
   while (true) {
     signalFacede.soundToBar();
