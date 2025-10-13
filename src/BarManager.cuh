@@ -7,13 +7,14 @@
 
 class BarManager {
 public:
-  BarManager(int numBars, int bufferSize, int sampleRate);
-  void toBarHeight(cufftComplex *dOutput);
+  BarManager(int numBars, int bufferSize, int sampleRate, int height);
+  void toBarHeight(cufftComplex *dOutput, std::vector<int> &bars);
 
 private:
   int numBars;
   int bufferSize;
   int sampleRate;
+  int height;
   int blockSize;
   int gridSize;
   // 各ビンの開始位置を保持

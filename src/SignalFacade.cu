@@ -1,10 +1,12 @@
 #include "Recorder.hpp"
 #include "SignalFacade.cuh"
 
-SignalFacade::SignalFacade(int bufferSize, int sampleRate, int numBars)
+SignalFacade::SignalFacade(int bufferSize, int sampleRate, int numBars,
+                           int height)
     : recorder(bufferSize, sampleRate), windowFunction(bufferSize),
-      barManager(numBars, bufferSize, sampleRate), bufferSize(bufferSize),
-      sampleRate(sampleRate), numBars(numBars), hInput(bufferSize) {
+      barManager(numBars, bufferSize, sampleRate, height),
+      bufferSize(bufferSize), sampleRate(sampleRate), numBars(numBars),
+      hInput(bufferSize), bars(numBars) {
 
   cufftPlan1d(&plan, bufferSize, CUFFT_R2C, 1);
   cudaMalloc((void **)&dInput, sizeof(float) * bufferSize);
@@ -27,7 +29,9 @@ void SignalFacade::soundToBar() {
   window();
   fourier();
 
-  barManager.toBarHeight(dOutput);
+  barManager.toBarHeight(dOutput, bars);
+
+  // std::cout << bars[15] << std::endl;
 }
 
 void SignalFacade::window() {

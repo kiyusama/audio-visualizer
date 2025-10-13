@@ -9,7 +9,7 @@
 
 class SignalFacade {
 public:
-  SignalFacade(int bufferSize, int sampleRate, int numBars);
+  SignalFacade(int bufferSize, int sampleRate, int numBars, int height);
   ~SignalFacade();
   void soundToBar();
 
@@ -29,6 +29,8 @@ private:
   cufftComplex *dOutput;
   // CPU用入出力
   std::vector<float> hInput;
+  // バーの高さ
+  std::vector<int> bars;
 };
 
 #endif // !SIGNALFACADE_HPP
