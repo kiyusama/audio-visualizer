@@ -31,6 +31,7 @@ set(SOURCES
     src/SignalFacade.cu
     src/Recorder.cpp
     src/WindowFunction.cu
+    src/BarManager.cu
 )
 
 # 実行ファイルの作成

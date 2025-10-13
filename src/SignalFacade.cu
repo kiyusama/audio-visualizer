@@ -2,9 +2,11 @@
 #include "SignalFacade.cuh"
 #include <iostream>
 
-SignalFacade::SignalFacade(int bufferSize)
-    : recorder(bufferSize), windowFunction(bufferSize), bufferSize(bufferSize),
-      hInput(bufferSize), hOutput(bufferSize / 2 + 1) {
+SignalFacade::SignalFacade(int bufferSize, int sampleRate, int numBars)
+    : recorder(bufferSize, sampleRate), windowFunction(bufferSize),
+      barManager(numBars, sampleRate), bufferSize(bufferSize),
+      sampleRate(sampleRate), numBars(numBars), hInput(bufferSize),
+      hOutput(bufferSize / 2 + 1) {
 
   cufftPlan1d(&plan, bufferSize, CUFFT_R2C, 1);
   cudaMalloc((void **)&dInput, sizeof(float) * bufferSize);
