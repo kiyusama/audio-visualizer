@@ -29,12 +29,14 @@ void SignalFacade::soundToBar() {
   window();
   fourier();
 
+  barManager.toDecibel(dOutput);
+
   // CPUに転送
   cudaMemcpy(hOutput.data(), dOutput,
              sizeof(cufftComplex) * (bufferSize / 2 + 1),
              cudaMemcpyDeviceToHost);
 
-  std::cout << hOutput[bufferSize / 2].x << std::endl;
+  //  std::cout << hOutput[bufferSize / 2].x << std::endl;
 }
 
 void SignalFacade::window() {

@@ -1,9 +1,16 @@
 #include "BarManager.cuh"
 #include <cmath>
+#include <cufft.h>
+#include <iostream>
+#include <thrust/device_ptr.h>
+#include <thrust/reduce.h>
 
 BarManager::BarManager(int numBars, int bufferSize, int sampleRate)
     : numBars(numBars), bufferSize(bufferSize), sampleRate(sampleRate),
-      binningOffsets(numBars + 1) {
+      binningOffsets(numBars + 1), dDecibels(bufferSize), hMeans(numBars) {
+
+  blockSize = 256;
+  gridSize = (bufferSize + blockSize - 1) / blockSize;
 
   setupBinningOffsets();
 }
@@ -14,8 +21,44 @@ void BarManager::setupBinningOffsets() {
   constexpr float fMax = 20000.0f;
   float dF = static_cast<float>(sampleRate) / static_cast<float>(bufferSize);
 
-  for (float i = 0; i <= numBars; ++i) {
-    int idx = fMin * powf(fMax / fMin, i / static_cast<float>(numBars)) / dF;
+  for (int i = 0; i <= numBars; ++i) {
+    int idx =
+        fMin *
+        powf(fMax / fMin, static_cast<float>(i) / static_cast<float>(numBars)) /
+        dF;
     binningOffsets[i] = idx;
   }
+}
+
+__global__ void toDecibelKernel(cufftComplex *dOutput, float *dDecibels) {
+
+  int idx = blockIdx.x * blockDim.x + threadIdx.x;
+
+  dDecibels[idx] = 10.0f * log10f(dOutput[idx].x * dOutput[idx].x +
+                                  dOutput[idx].y * dOutput[idx].y + 1e-12f);
+}
+
+void BarManager::toDecibel(cufftComplex *dOutput) {
+  // kernel関数に渡すため生のポインタを取り出す
+  float *raw_ptr = thrust::raw_pointer_cast(dDecibels.data());
+
+  toDecibelKernel<<<gridSize, blockSize>>>(dOutput, raw_ptr);
+
+  applyBinning(dDecibels);
+}
+
+void BarManager::applyBinning(thrust::device_vector<float> dDecibels) {
+
+  for (int i = 0; i < numBars; ++i) {
+
+    int begin = binningOffsets[i];
+    int end = binningOffsets[i + 1];
+
+    // 各ビンでの和
+    float sum =
+        thrust::reduce(dDecibels.begin() + begin, dDecibels.begin() + end);
+    hMeans[i] = sum / (end - begin);
+  }
+
+  std::cout << hMeans[numBars / 2] << std::endl;
 }
