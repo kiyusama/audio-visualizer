@@ -28,8 +28,7 @@ void SignalFacade::soundToBar() {
 
   window();
   fourier();
-
-  barManager.toBarHeight(dOutput, bars);
+  toBar();
 
   std::cout << bars[25] << std::endl;
 }
@@ -42,4 +41,9 @@ void SignalFacade::window() {
 void SignalFacade::fourier() {
   // fft実行
   cufftExecR2C(plan, dInput, dOutput);
+}
+
+void SignalFacade::toBar() {
+  // バーの高さに変換
+  barManager.toBarHeight(dOutput, bars);
 }

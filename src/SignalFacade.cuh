@@ -16,6 +16,7 @@ public:
 private:
   void window();
   void fourier();
+  void toBar();
 
   Recorder recorder;
   WindowFunction windowFunction;
