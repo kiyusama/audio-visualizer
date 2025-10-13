@@ -4,6 +4,7 @@
 #include <iostream>
 #include <thrust/device_ptr.h>
 #include <thrust/reduce.h>
+#include <thrust/transform.h>
 
 BarManager::BarManager(int numBars, int bufferSize, int sampleRate)
     : numBars(numBars), bufferSize(bufferSize), sampleRate(sampleRate),
@@ -47,8 +48,6 @@ void BarManager::toDecibel(cufftComplex *dOutput) {
   float *raw_ptr = thrust::raw_pointer_cast(dDecibels.data());
 
   toDecibelKernel<<<gridSize, blockSize>>>(dOutput, raw_ptr, bufferSize);
-
-  applyBinning(dDecibels);
 }
 
 void BarManager::applyBinning(thrust::device_vector<float> dDecibels) {
@@ -65,4 +64,25 @@ void BarManager::applyBinning(thrust::device_vector<float> dDecibels) {
   }
 
   std::cout << hMeans[numBars / 2] << std::endl;
+}
+
+// dBを0-1に正規化するオペレータ
+struct Normalize {
+  float dBMin, dBMax;
+  __host__ __device__ float operator()(float x) const {
+    return (x - dBMin) / (dBMax - dBMin);
+  }
+};
+
+void BarManager::toBarHeight(cufftComplex *dOutput) {
+  constexpr float dBMin = -120.0f;
+  constexpr float dBMax = 0.0f;
+
+  toDecibel(dOutput);
+
+  // 0-1に正規化
+  thrust::transform(dDecibels.begin(), dDecibels.end(), dDecibels.begin(),
+                    Normalize{dBMin, dBMax});
+
+  applyBinning(dDecibels);
 }

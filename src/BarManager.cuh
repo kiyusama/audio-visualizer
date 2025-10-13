@@ -8,7 +8,7 @@
 class BarManager {
 public:
   BarManager(int numBars, int bufferSize, int sampleRate);
-  void toDecibel(cufftComplex *dOutput);
+  void toBarHeight(cufftComplex *dOutput);
 
 private:
   int numBars;
@@ -23,6 +23,7 @@ private:
   std::vector<float> hMeans;
 
   void setupBinningOffsets();
+  void toDecibel(cufftComplex *dOutput);
   void applyBinning(thrust::device_vector<float> dDecibels);
 };
 

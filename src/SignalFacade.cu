@@ -27,7 +27,7 @@ void SignalFacade::soundToBar() {
   window();
   fourier();
 
-  barManager.toDecibel(dOutput);
+  barManager.toBarHeight(dOutput);
 }
 
 void SignalFacade::window() {
