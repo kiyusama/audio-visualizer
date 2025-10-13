@@ -1,12 +1,10 @@
 #include "Recorder.hpp"
 #include "SignalFacade.cuh"
-#include <iostream>
 
 SignalFacade::SignalFacade(int bufferSize, int sampleRate, int numBars)
     : recorder(bufferSize, sampleRate), windowFunction(bufferSize),
       barManager(numBars, bufferSize, sampleRate), bufferSize(bufferSize),
-      sampleRate(sampleRate), numBars(numBars), hInput(bufferSize),
-      hOutput(bufferSize / 2 + 1) {
+      sampleRate(sampleRate), numBars(numBars), hInput(bufferSize) {
 
   cufftPlan1d(&plan, bufferSize, CUFFT_R2C, 1);
   cudaMalloc((void **)&dInput, sizeof(float) * bufferSize);
@@ -30,13 +28,6 @@ void SignalFacade::soundToBar() {
   fourier();
 
   barManager.toDecibel(dOutput);
-
-  // CPUに転送
-  cudaMemcpy(hOutput.data(), dOutput,
-             sizeof(cufftComplex) * (bufferSize / 2 + 1),
-             cudaMemcpyDeviceToHost);
-
-  //  std::cout << hOutput[bufferSize / 2].x << std::endl;
 }
 
 void SignalFacade::window() {

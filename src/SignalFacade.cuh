@@ -29,7 +29,6 @@ private:
   cufftComplex *dOutput;
   // CPU用入出力
   std::vector<float> hInput;
-  std::vector<cufftComplex> hOutput;
 };
 
 #endif // !SIGNALFACADE_HPP
