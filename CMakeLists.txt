@@ -32,6 +32,7 @@ set(SOURCES
     src/Recorder.cpp
     src/WindowFunction.cu
     src/BarManager.cu
+    src/Renderer.cpp
 )
 
 # 実行ファイルの作成

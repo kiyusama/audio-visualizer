@@ -31,7 +31,7 @@ void SignalFacade::soundToBar() {
   fourier();
   toBar();
 
-  std::cout << bars[25] << std::endl;
+  renderer.renderBar(bars);
 }
 
 void SignalFacade::window() {
