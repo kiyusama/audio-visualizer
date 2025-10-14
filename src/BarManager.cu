@@ -13,7 +13,7 @@ BarManager::BarManager(int numBars, int bufferSize, int sampleRate, int height)
       dDecibels(bufferSize / 2 + 1), hMeans(numBars) {
 
   blockSize = 256;
-  gridSize = (bufferSize + blockSize - 1) / blockSize;
+  gridSize = (bufferSize / 2 + 1 + blockSize - 1) / blockSize;
 
   setupBinningOffsets();
 }
