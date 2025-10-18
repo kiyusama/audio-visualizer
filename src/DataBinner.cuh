@@ -1,19 +1,23 @@
 #ifndef DATABINNER_CUH
 #define DATABINNER_CUH
 
+#include <cufft.h>
 #include <thrust/device_vector.h>
 #include <vector>
 
 class DataBinner {
 public:
-  DataBinner();
-  void applyBinning(thrust::device_vector<float> dDecibels);
+  DataBinner(int numBars, int bufferSize, int sampleRate);
+  void applyBinning(cufftComplex *dOutput);
 
 private:
-  void setupBinningOffsets();
-
+  int numBars;
+  int bufferSize;
+  int sampleRate;
   // 各ビンの開始位置を保持
   std::vector<int> binningOffsets;
+
+  void setupBinningOffsets();
 };
 
 #endif // !DATABINNER_CUH

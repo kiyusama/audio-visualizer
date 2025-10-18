@@ -1,6 +1,7 @@
 #ifndef BARMANAGER_CUH
 #define BARMANAGER_CUH
 
+#include "DataBinner.cuh"
 #include <cufft.h>
 #include <thrust/device_vector.h>
 #include <vector>
@@ -17,6 +18,7 @@ private:
   int height;
   int blockSize;
   int gridSize;
+  DataBinner dataBinner;
   thrust::device_vector<float> dDecibels;
   // binningしたあとのデータ
   std::vector<float> hMeans;

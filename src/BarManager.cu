@@ -1,4 +1,5 @@
 #include "BarManager.cuh"
+#include "DataBinner.cuh"
 #include <algorithm>
 #include <cmath>
 #include <cufft.h>
@@ -10,7 +11,7 @@
 
 BarManager::BarManager(int numBars, int bufferSize, int sampleRate, int height)
     : numBars(numBars), bufferSize(bufferSize), sampleRate(sampleRate),
-      height(height), binningOffsets(numBars + 1),
+      height(height), dataBinner(numBars, bufferSize, sampleRate),
       dDecibels(bufferSize / 2 + 1), hMeans(numBars) {
 
   blockSize = 256;
@@ -36,25 +37,6 @@ void BarManager::toDecibel(cufftComplex *dOutput) {
   toDecibelKernel<<<gridSize, blockSize>>>(dOutput, raw_ptr, bufferSize);
 }
 
-void BarManager::applyBinning(thrust::device_vector<float> dDecibels) {
-
-  for (int i = 0; i < numBars; ++i) {
-
-    int begin = binningOffsets[i];
-    int end = binningOffsets[i + 1];
-
-    // 0除算を防ぐため幅1は保証
-    if (end <= begin) {
-      end = begin + 1;
-    }
-
-    // 各ビンでの和
-    float sum =
-        thrust::reduce(dDecibels.begin() + begin, dDecibels.begin() + end);
-    hMeans[i] = sum / (end - begin);
-  }
-}
-
 // dBを0-1に正規化するオペレータ
 struct Normalize {
   float dBMin, dBMax;
@@ -64,17 +46,17 @@ struct Normalize {
 };
 
 void BarManager::toBarHeight(cufftComplex *dOutput, std::vector<int> &bars) {
-  constexpr float dBMin = -120.0f;
-  constexpr float dBMax = 0.0f;
+  //  constexpr float dBMin = -120.0f;
+  // constexpr float dBMax = 0.0f;
+
+  // ビンニングしてまとめる
+  applyBinning(dDecibels);
 
   toDecibel(dOutput);
 
   // 0-1に正規化
   //  thrust::transform(dDecibels.begin(), dDecibels.end(), dDecibels.begin(),
   //                   Normalize{dBMin, dBMax});
-
-  // ビンニングしてまとめる
-  applyBinning(dDecibels);
 
   // 0-1に正規化
   constexpr float min = -60;
