@@ -1,5 +1,6 @@
 #include "BarManager.cuh"
 #include <algorithm>
+#include <cmath>
 #include <cufft.h>
 #include <iostream>
 #include <thrust/device_ptr.h>
@@ -42,7 +43,7 @@ __global__ void toDecibelKernel(cufftComplex *dOutput, float *dDecibels,
   dOutput[idx].y /= bufferSize;
 
   dDecibels[idx] = 10.0f * log10f(dOutput[idx].x * dOutput[idx].x +
-                                  dOutput[idx].y * dOutput[idx].y + 1e-12f);
+                                  dOutput[idx].y * dOutput[idx].y);
 }
 
 void BarManager::toDecibel(cufftComplex *dOutput) {
@@ -59,7 +60,7 @@ void BarManager::applyBinning(thrust::device_vector<float> dDecibels) {
     int begin = binningOffsets[i];
     int end = binningOffsets[i + 1];
 
-    // 0割を防ぐため幅1は保証
+    // 0除算を防ぐため幅1は保証
     if (end <= begin) {
       end = begin + 1;
     }
@@ -86,11 +87,18 @@ void BarManager::toBarHeight(cufftComplex *dOutput, std::vector<int> &bars) {
   toDecibel(dOutput);
 
   // 0-1に正規化
-  thrust::transform(dDecibels.begin(), dDecibels.end(), dDecibels.begin(),
-                    Normalize{dBMin, dBMax});
+  //  thrust::transform(dDecibels.begin(), dDecibels.end(), dDecibels.begin(),
+  //                   Normalize{dBMin, dBMax});
 
   // ビンニングしてまとめる
   applyBinning(dDecibels);
+
+  // 0-1に正規化
+  constexpr float min = -60;
+  for (auto &iter : hMeans) {
+    iter = fmaxf(iter, min);
+    iter = (iter - min) / -min;
+  }
 
   // バーの高さへ変換
   std::transform(hMeans.begin(), hMeans.end(), bars.begin(),

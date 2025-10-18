@@ -3,7 +3,7 @@
 int main() {
   constexpr int BUFFER_SIZE = 1024;
   constexpr int SAMPLE_RATE = 48000;
-  constexpr int NUM_BARS = 100;
+  constexpr int NUM_BARS = 200;
   constexpr int WIDTH = 100;
   constexpr int HEIGHT = 30;
 
