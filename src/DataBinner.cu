@@ -9,6 +9,8 @@ DataBinner::DataBinner(int numBars, int bufferSize, int sampleRate)
   setupBinningOffsets();
 }
 
+DataBinner::~DataBinner() { cudaFree(dBinningOffsets); }
+
 void DataBinner::setupBinningOffsets() {
   // 可視化する周波数の最小値最大値
   constexpr float fMin = 20.0f;

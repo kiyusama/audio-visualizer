@@ -44,17 +44,17 @@ void BarManager::toBarHeight(cufftComplex *dOutput, std::vector<int> &bars) {
   // decibelに変換
   toDecibel(dBins);
 
-  // 0-1に正規化
-  //  constexpr float min = -60;
-  // for (auto &iter : hMeans) {
-  //  iter = fmaxf(iter, min);
-  // iter = (iter - min) / -min;
-  //}
-
   // test用
   std::vector<float> hBins(numBars);
   cudaMemcpy(hBins.data(), dBins, numBars * sizeof(float),
              cudaMemcpyDeviceToHost);
+
+  // 0-1に正規化
+  constexpr float min = -60;
+  for (auto &iter : hBins) {
+    iter = fmaxf(iter, min);
+    iter = (iter - min) / -min;
+  }
 
   // バーの高さへ変換
   std::transform(hBins.begin(), hBins.end(), bars.begin(),
