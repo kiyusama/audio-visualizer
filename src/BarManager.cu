@@ -46,8 +46,6 @@ struct Normalize {
 };
 
 void BarManager::toBarHeight(cufftComplex *dOutput, std::vector<int> &bars) {
-  //  constexpr float dBMin = -120.0f;
-  // constexpr float dBMax = 0.0f;
 
   // ビンニングしてまとめる
   dataBinner.applyBinning(dDecibels);
