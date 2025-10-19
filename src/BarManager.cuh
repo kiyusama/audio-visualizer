@@ -2,6 +2,7 @@
 #define BARMANAGER_CUH
 
 #include "DataBinner.cuh"
+#include "PowerCalculator.cuh"
 #include <cufft.h>
 #include <thrust/device_vector.h>
 #include <vector>
@@ -18,6 +19,7 @@ private:
   int height;
   int blockSize;
   int gridSize;
+  PowerCalculator powerCalculator;
   DataBinner dataBinner;
   thrust::device_vector<float> dDecibels;
   // binningしたあとのデータ
