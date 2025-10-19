@@ -1,10 +1,10 @@
 #include "PowerCalculator.cuh"
 
 PowerCalculator::PowerCalculator(int bufferSize)
-    : bufferSize(bufferSize), dPowerSpectrums(bufferSize) {
+    : bufferSize(bufferSize), dPowerSpectrums(bufferSize / 2 + 1) {
 
   blockSize = 256;
-  gridSize = (bufferSize + blockSize - 1) / blockSize;
+  gridSize = (bufferSize / 2 + 1 + blockSize - 1) / blockSize;
 }
 
 __global__ void toPowerKernel(const cufftComplex *dOutput,

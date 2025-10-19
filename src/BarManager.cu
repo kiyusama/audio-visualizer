@@ -3,7 +3,6 @@
 #include <algorithm>
 #include <cmath>
 #include <cufft.h>
-#include <iostream>
 #include <thrust/device_ptr.h>
 #include <thrust/reduce.h>
 #include <thrust/transform.h>
@@ -12,13 +11,26 @@
 BarManager::BarManager(int numBars, int bufferSize, int sampleRate, int height)
     : numBars(numBars), bufferSize(bufferSize), sampleRate(sampleRate),
       height(height), powerCalculator(bufferSize),
-      dataBinner(numBars, bufferSize, sampleRate),
-      dDecibels(bufferSize / 2 + 1), hMeans(numBars) {
+      dataBinner(numBars, bufferSize, sampleRate) {
 
   blockSize = 256;
-  gridSize = (bufferSize / 2 + 1 + blockSize - 1) / blockSize;
+  gridSize = (numBars + blockSize - 1) / blockSize;
 
   cudaMalloc((void **)&dBins, sizeof(float) * numBars);
+}
+
+BarManager::~BarManager() { cudaFree(dBins); }
+
+__global__ void toDecibelKernel(float *dBins) {
+
+  int idx = blockIdx.x * blockDim.x + threadIdx.x;
+
+  dBins[idx] = 10.0f * log10f(dBins[idx]);
+}
+
+void BarManager::toDecibel(float *dBins) {
+
+  toDecibelKernel<<<gridSize, blockSize>>>(dBins);
 }
 
 void BarManager::toBarHeight(cufftComplex *dOutput, std::vector<int> &bars) {
@@ -29,14 +41,22 @@ void BarManager::toBarHeight(cufftComplex *dOutput, std::vector<int> &bars) {
   // ビンニングしてまとめる
   dataBinner.applyBinning(powerCalculator.getPowers(), dBins);
 
+  // decibelに変換
+  toDecibel(dBins);
+
   // 0-1に正規化
-  constexpr float min = -60;
-  for (auto &iter : hMeans) {
-    iter = fmaxf(iter, min);
-    iter = (iter - min) / -min;
-  }
+  //  constexpr float min = -60;
+  // for (auto &iter : hMeans) {
+  //  iter = fmaxf(iter, min);
+  // iter = (iter - min) / -min;
+  //}
+
+  // test用
+  std::vector<float> hBins(numBars);
+  cudaMemcpy(hBins.data(), dBins, numBars * sizeof(float),
+             cudaMemcpyDeviceToHost);
 
   // バーの高さへ変換
-  std::transform(hMeans.begin(), hMeans.end(), bars.begin(),
+  std::transform(hBins.begin(), hBins.end(), bars.begin(),
                  [this](float x) { return x * height; });
 }

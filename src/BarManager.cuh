@@ -10,6 +10,7 @@
 class BarManager {
 public:
   BarManager(int numBars, int bufferSize, int sampleRate, int height);
+  ~BarManager();
   void toBarHeight(cufftComplex *dOutput, std::vector<int> &bars);
 
 private:
@@ -22,11 +23,8 @@ private:
   float *dBins;
   PowerCalculator powerCalculator;
   DataBinner dataBinner;
-  thrust::device_vector<float> dDecibels;
-  // binningしたあとのデータ
-  std::vector<float> hMeans;
 
-  void toDecibel(cufftComplex *dOutput);
+  void toDecibel(float *dBins);
 };
 
 #endif // !BARMANAGER_CUH
