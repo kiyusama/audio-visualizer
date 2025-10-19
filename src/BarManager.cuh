@@ -19,6 +19,7 @@ private:
   int height;
   int blockSize;
   int gridSize;
+  float *dBins;
   PowerCalculator powerCalculator;
   DataBinner dataBinner;
   thrust::device_vector<float> dDecibels;

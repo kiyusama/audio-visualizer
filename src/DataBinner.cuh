@@ -8,7 +8,8 @@
 class DataBinner {
 public:
   DataBinner(int numBars, int bufferSize, int sampleRate);
-  void applyBinning(cufftComplex *dOutput);
+  void applyBinning(const thrust::device_vector<float> &dPowerSpectrums,
+                    float *dBins);
 
 private:
   int numBars;

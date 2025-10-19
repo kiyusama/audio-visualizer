@@ -29,12 +29,13 @@ void DataBinner::setupBinningOffsets() {
              sizeof(int) * (numBars + 1), cudaMemcpyHostToDevice);
 }
 
-void DataBinner::applyBinning(cufftComplex *dOutput) {
+void DataBinner::applyBinning(
+    const thrust::device_vector<float> &dPowerSpectrums, float *dBins) {
 
   for (int i = 0; i < numBars; ++i) {
 
-    int begin = binningOffsets[i];
-    int end = binningOffsets[i + 1];
+    int begin = dBinningOffsets[i];
+    int end = dBinningOffsets[i + 1];
 
     // 0除算を防ぐため幅1は保証
     if (end <= begin) {
@@ -42,8 +43,8 @@ void DataBinner::applyBinning(cufftComplex *dOutput) {
     }
 
     // 各ビンでの和
-    float sum =
-        thrust::reduce(dDecibels.begin() + begin, dDecibels.begin() + end);
-    hMeans[i] = sum / (end - begin);
+    float sum = thrust::reduce(dPowerSpectrums.begin() + begin,
+                               dPowerSpectrums.begin() + end);
+    dBins[i] = sum / static_cast<float>(end - begin);
   }
 }

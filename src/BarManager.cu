@@ -17,15 +17,9 @@ BarManager::BarManager(int numBars, int bufferSize, int sampleRate, int height)
 
   blockSize = 256;
   gridSize = (bufferSize / 2 + 1 + blockSize - 1) / blockSize;
-}
 
-// dBを0-1に正規化するオペレータ
-struct Normalize {
-  float dBMin, dBMax;
-  __host__ __device__ float operator()(float x) const {
-    return (x - dBMin) / (dBMax - dBMin);
-  }
-};
+  cudaMalloc((void **)&dBins, sizeof(float) * numBars);
+}
 
 void BarManager::toBarHeight(cufftComplex *dOutput, std::vector<int> &bars) {
 
@@ -33,11 +27,7 @@ void BarManager::toBarHeight(cufftComplex *dOutput, std::vector<int> &bars) {
   powerCalculator.toPower(dOutput);
 
   // ビンニングしてまとめる
-  dataBinner.applyBinning(powerCalculator.getPowers());
-
-  // 0-1に正規化
-  //  thrust::transform(dDecibels.begin(), dDecibels.end(), dDecibels.begin(),
-  //                   Normalize{dBMin, dBMax});
+  dataBinner.applyBinning(powerCalculator.getPowers(), dBins);
 
   // 0-1に正規化
   constexpr float min = -60;

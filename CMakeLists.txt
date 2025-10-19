@@ -33,6 +33,8 @@ set(SOURCES
     src/WindowFunction.cu
     src/BarManager.cu
     src/Renderer.cpp
+    src/DataBinner.cu
+    src/PowerCalculator.cu
 )
 
 # 実行ファイルの作成
