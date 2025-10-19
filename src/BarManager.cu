@@ -33,7 +33,7 @@ void BarManager::toBarHeight(cufftComplex *dOutput, std::vector<int> &bars) {
   powerCalculator.toPower(dOutput);
 
   // ビンニングしてまとめる
-  dataBinner.applyBinning(dDecibels);
+  dataBinner.applyBinning(powerCalculator.getPowers());
 
   // 0-1に正規化
   //  thrust::transform(dDecibels.begin(), dDecibels.end(), dDecibels.begin(),

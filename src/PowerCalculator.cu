@@ -24,3 +24,7 @@ void PowerCalculator::toPower(const cufftComplex *dOutput) {
   // パワースペクトルを計算
   toPowerKernel<<<gridSize, blockSize>>>(dOutput, raw_ptr, bufferSize);
 }
+
+const thrust::device_vector<float> &PowerCalculator::getPowers() const {
+  return dPowerSpectrums;
+}
