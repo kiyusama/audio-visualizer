@@ -50,7 +50,7 @@ void BarManager::toBarHeight(cufftComplex *dOutput, std::vector<int> &bars) {
   // constexpr float dBMax = 0.0f;
 
   // ビンニングしてまとめる
-  applyBinning(dDecibels);
+  dataBinner.applyBinning(dDecibels);
 
   toDecibel(dOutput);
 

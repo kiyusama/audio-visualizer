@@ -15,7 +15,8 @@ private:
   int bufferSize;
   int sampleRate;
   // 各ビンの開始位置を保持
-  std::vector<int> binningOffsets;
+  std::vector<int> hBinningOffsets;
+  int *dBinningOffsets;
 
   void setupBinningOffsets();
 };

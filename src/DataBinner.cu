@@ -3,8 +3,9 @@
 
 DataBinner::DataBinner(int numBars, int bufferSize, int sampleRate)
     : numBars(numBars), bufferSize(bufferSize), sampleRate(sampleRate),
-      binningOffsets(numBars + 1) {
+      hBinningOffsets(numBars + 1) {
 
+  cudaMalloc((void **)&dBinningOffsets, sizeof(int) * (numBars + 1));
   setupBinningOffsets();
 }
 
@@ -14,13 +15,18 @@ void DataBinner::setupBinningOffsets() {
   constexpr float fMax = 20000.0f;
   float dF = static_cast<float>(sampleRate) / static_cast<float>(bufferSize);
 
+  // binningの境界を計算
   for (int i = 0; i <= numBars; ++i) {
     int idx =
         fMin *
         powf(fMax / fMin, static_cast<float>(i) / static_cast<float>(numBars)) /
         dF;
-    binningOffsets[i] = idx;
+    hBinningOffsets[i] = idx;
   }
+
+  // gpuにコピー
+  cudaMemcpy(dBinningOffsets, hBinningOffsets.data(),
+             sizeof(int) * (numBars + 1), cudaMemcpyHostToDevice);
 }
 
 void DataBinner::applyBinning(cufftComplex *dOutput) {
