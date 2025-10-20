@@ -17,8 +17,8 @@ __global__ void toPowerKernel(const cufftComplex *dOutput,
     return;
 
   // fft後の1/N正規化
-  float x = dOutput[idx].x / static_cast<float>(bufferSize);
-  float y = dOutput[idx].y / static_cast<float>(bufferSize);
+  float x = 2.0f * dOutput[idx].x / static_cast<float>(bufferSize);
+  float y = 2.0f * dOutput[idx].y / static_cast<float>(bufferSize);
 
   dPowerSpectrums[idx] = x * x + y * y;
 }
