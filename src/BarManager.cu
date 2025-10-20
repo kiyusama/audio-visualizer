@@ -18,14 +18,16 @@ BarManager::BarManager(int numBars, int bufferSize, int sampleRate, int height)
 
 BarManager::~BarManager() { cudaFree(dBins); }
 
-__global__ void toDecibelKernel(float *dBins) {
+__global__ void toDecibelKernel(float *dBins, int numBars) {
   int idx = blockIdx.x * blockDim.x + threadIdx.x;
+  if (idx >= numBars)
+    return;
 
   dBins[idx] = 10.0f * log10f(dBins[idx]);
 }
 
 void BarManager::toDecibel(float *dBins) {
-  toDecibelKernel<<<gridSize, blockSize>>>(dBins);
+  toDecibelKernel<<<gridSize, blockSize>>>(dBins, numBars);
 }
 
 void BarManager::toBarHeight(cufftComplex *dOutput, std::vector<int> &bars) {
@@ -40,11 +42,12 @@ void BarManager::toBarHeight(cufftComplex *dOutput, std::vector<int> &bars) {
   toDecibel(dBins);
 
   // test用
-  thrust::host_vector<float> hBins(numBars);
-  hBins = dBins;
+  std::vector<float> hBins(numBars);
+  cudaMemcpy(hBins.data(), dBins, sizeof(float) * numBars,
+             cudaMemcpyDeviceToHost);
 
   // 0-1に正規化
-  constexpr float min = -120;
+  constexpr float min = -80;
   for (auto &iter : hBins) {
     iter = fmaxf(iter, min);
     iter = (iter - min) / -min;

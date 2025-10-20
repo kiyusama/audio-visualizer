@@ -1,5 +1,4 @@
 #include "DataBinner.cuh"
-#include <__clang_cuda_runtime_wrapper.h>
 #include <cufft.h>
 #include <thrust/host_vector.h>
 
@@ -37,8 +36,10 @@ void DataBinner::setupBinningOffsets() {
 }
 
 __global__ void binningKernel(const float *dPowerSpectrums, float *dBins,
-                              const int *dBinningOffsets) {
+                              const int *dBinningOffsets, int numBars) {
   int idx = blockIdx.x * blockDim.x + threadIdx.x;
+  if (idx >= numBars)
+    return;
 
   int begin = dBinningOffsets[idx];
   int end = dBinningOffsets[idx + 1];
@@ -48,15 +49,16 @@ __global__ void binningKernel(const float *dPowerSpectrums, float *dBins,
     end = begin + 1;
   }
 
+  float sum = 0.0f;
   for (int i = begin; i < end; ++i) {
-    dBins[idx] += dPowerSpectrums[i];
+    sum += dPowerSpectrums[i];
   }
 
-  dBins[idx] /= static_cast<float>(end - begin);
+  dBins[idx] = sum / static_cast<float>(end - begin);
 }
 
 void DataBinner::applyBinning(const float *dPowerSpectrums, float *dBins) {
 
   binningKernel<<<gridSize, blockSize>>>(dPowerSpectrums, dBins,
-                                         dBinningOffsets);
+                                         dBinningOffsets, numBars);
 }

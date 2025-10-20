@@ -13,6 +13,8 @@ PowerCalculator::~PowerCalculator() { cudaFree(dPowerSpectrums); }
 __global__ void toPowerKernel(const cufftComplex *dOutput,
                               float *dPowerSpectrums, int bufferSize) {
   int idx = blockIdx.x * blockDim.x + threadIdx.x;
+  if (idx >= bufferSize / 2 + 1)
+    return;
 
   // fft後の1/N正規化
   float x = dOutput[idx].x / static_cast<float>(bufferSize);
