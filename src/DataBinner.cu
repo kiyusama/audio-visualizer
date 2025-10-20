@@ -1,10 +1,14 @@
 #include "DataBinner.cuh"
+#include <__clang_cuda_runtime_wrapper.h>
 #include <cufft.h>
 #include <thrust/host_vector.h>
 
 DataBinner::DataBinner(int numBars, int bufferSize, int sampleRate)
     : numBars(numBars), bufferSize(bufferSize), sampleRate(sampleRate),
       hBinningOffsets(numBars + 1) {
+
+  blockSize = 256;
+  gridSize = (numBars + blockSize - 1) / blockSize;
 
   cudaMalloc((void **)&dBinningOffsets, sizeof(int) * (numBars + 1));
   setupBinningOffsets();
@@ -32,23 +36,27 @@ void DataBinner::setupBinningOffsets() {
              sizeof(int) * (numBars + 1), cudaMemcpyHostToDevice);
 }
 
+__global__ void binningKernel(const float *dPowerSpectrums, float *dBins,
+                              const int *dBinningOffsets) {
+  int idx = blockIdx.x * blockDim.x + threadIdx.x;
+
+  int begin = dBinningOffsets[idx];
+  int end = dBinningOffsets[idx + 1];
+
+  // 0除算を防ぐため幅1は保証
+  if (end <= begin) {
+    end = begin + 1;
+  }
+
+  for (int i = begin; i < end; ++i) {
+    dBins[idx] += dPowerSpectrums[i];
+  }
+
+  dBins[idx] /= static_cast<float>(end - begin);
+}
+
 void DataBinner::applyBinning(const float *dPowerSpectrums, float *dBins) {
 
-  for (int i = 0; i < numBars; ++i) {
-
-    int begin = hBinningOffsets[i];
-    int end = hBinningOffsets[i + 1];
-
-    // 0除算を防ぐため幅1は保証
-    if (end <= begin) {
-      end = begin + 1;
-    }
-
-    // 各ビンでの和
-    float sum = thrust::reduce(dPowerSpectrums.begin() + begin,
-                               dPowerSpectrums.begin() + end);
-    thrust::host_vector<float> test(numBars);
-    test[i] = sum / static_cast<float>(end - begin);
-    dBins = test;
-  }
+  binningKernel<<<gridSize, blockSize>>>(dPowerSpectrums, dBins,
+                                         dBinningOffsets);
 }

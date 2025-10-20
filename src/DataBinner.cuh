@@ -15,6 +15,8 @@ private:
   int numBars;
   int bufferSize;
   int sampleRate;
+  int blockSize;
+  int gridSize;
   // 各ビンの開始位置を保持
   std::vector<int> hBinningOffsets;
   int *dBinningOffsets;
