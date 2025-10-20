@@ -7,6 +7,7 @@
 class PowerCalculator {
 public:
   PowerCalculator(int bufferSize);
+  ~PowerCalculator();
   void toPower(const cufftComplex *dOutput);
   const float *getPowers() const;
 

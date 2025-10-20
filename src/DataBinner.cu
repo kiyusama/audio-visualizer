@@ -32,9 +32,7 @@ void DataBinner::setupBinningOffsets() {
              sizeof(int) * (numBars + 1), cudaMemcpyHostToDevice);
 }
 
-void DataBinner::applyBinning(
-    const thrust::device_vector<float> &dPowerSpectrums,
-    thrust::device_vector<float> &dBins) {
+void DataBinner::applyBinning(const float *dPowerSpectrums, float *dBins) {
 
   for (int i = 0; i < numBars; ++i) {
 

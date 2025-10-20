@@ -3,30 +3,28 @@
 #include <algorithm>
 #include <cmath>
 #include <cufft.h>
-#include <thrust/device_ptr.h>
-#include <thrust/host_vector.h>
-#include <thrust/reduce.h>
-#include <thrust/transform.h>
 #include <vector>
 
 BarManager::BarManager(int numBars, int bufferSize, int sampleRate, int height)
     : numBars(numBars), bufferSize(bufferSize), sampleRate(sampleRate),
-      height(height), dBins(numBars), powerCalculator(bufferSize),
+      height(height), powerCalculator(bufferSize),
       dataBinner(numBars, bufferSize, sampleRate) {
 
   blockSize = 256;
   gridSize = (numBars + blockSize - 1) / blockSize;
+
+  cudaMalloc((void **)&dBins, sizeof(float) * numBars);
 }
 
-__global__ void toDecibelKernel(float *dBins) {
+BarManager::~BarManager() { cudaFree(dBins); }
 
+__global__ void toDecibelKernel(float *dBins) {
   int idx = blockIdx.x * blockDim.x + threadIdx.x;
 
   dBins[idx] = 10.0f * log10f(dBins[idx]);
 }
 
 void BarManager::toDecibel(float *dBins) {
-
   toDecibelKernel<<<gridSize, blockSize>>>(dBins);
 }
 
@@ -38,10 +36,8 @@ void BarManager::toBarHeight(cufftComplex *dOutput, std::vector<int> &bars) {
   // ビンニングしてまとめる
   dataBinner.applyBinning(powerCalculator.getPowers(), dBins);
 
-  // kernel関数に渡すため生のポインタを取り出す
-  float *raw_ptr = thrust::raw_pointer_cast(dBins.data());
   // decibelに変換
-  toDecibel(raw_ptr);
+  toDecibel(dBins);
 
   // test用
   thrust::host_vector<float> hBins(numBars);
