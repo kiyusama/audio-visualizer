@@ -1,5 +1,6 @@
 #include "DataBinner.cuh"
 #include <cufft.h>
+#include <thrust/host_vector.h>
 
 DataBinner::DataBinner(int numBars, int bufferSize, int sampleRate)
     : numBars(numBars), bufferSize(bufferSize), sampleRate(sampleRate),
@@ -32,12 +33,13 @@ void DataBinner::setupBinningOffsets() {
 }
 
 void DataBinner::applyBinning(
-    const thrust::device_vector<float> &dPowerSpectrums, float *dBins) {
+    const thrust::device_vector<float> &dPowerSpectrums,
+    thrust::device_vector<float> &dBins) {
 
   for (int i = 0; i < numBars; ++i) {
 
-    int begin = dBinningOffsets[i];
-    int end = dBinningOffsets[i + 1];
+    int begin = hBinningOffsets[i];
+    int end = hBinningOffsets[i + 1];
 
     // 0除算を防ぐため幅1は保証
     if (end <= begin) {
@@ -47,6 +49,8 @@ void DataBinner::applyBinning(
     // 各ビンでの和
     float sum = thrust::reduce(dPowerSpectrums.begin() + begin,
                                dPowerSpectrums.begin() + end);
-    dBins[i] = sum / static_cast<float>(end - begin);
+    thrust::host_vector<float> test(numBars);
+    test[i] = sum / static_cast<float>(end - begin);
+    dBins = test;
   }
 }

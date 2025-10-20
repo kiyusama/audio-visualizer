@@ -8,13 +8,13 @@ class PowerCalculator {
 public:
   PowerCalculator(int bufferSize);
   void toPower(const cufftComplex *dOutput);
-  const thrust::device_vector<float> &getPowers() const;
+  const float *getPowers() const;
 
 private:
   int bufferSize;
   int blockSize;
   int gridSize;
-  thrust::device_vector<float> dPowerSpectrums;
+  float *dPowerSpectrums;
 };
 
 #endif // !POWERCALCULATOR_CUH

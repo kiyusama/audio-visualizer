@@ -10,7 +10,6 @@
 class BarManager {
 public:
   BarManager(int numBars, int bufferSize, int sampleRate, int height);
-  ~BarManager();
   void toBarHeight(cufftComplex *dOutput, std::vector<int> &bars);
 
 private:

@@ -9,8 +9,7 @@ class DataBinner {
 public:
   DataBinner(int numBars, int bufferSize, int sampleRate);
   ~DataBinner();
-  void applyBinning(const thrust::device_vector<float> &dPowerSpectrums,
-                    float *dBins);
+  void applyBinning(const float *dPowerSpectrums, float *dBins);
 
 private:
   int numBars;
