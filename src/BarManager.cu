@@ -46,8 +46,10 @@ void BarManager::toBarHeight(cufftComplex *dOutput, std::vector<int> &bars) {
   cudaMemcpy(hBins.data(), dBins, sizeof(float) * numBars,
              cudaMemcpyDeviceToHost);
 
+  // std::cout << hBins[0] << std::endl;
+
   // 0-1に正規化
-  constexpr float min = -50;
+  constexpr float min = -80;
   for (auto &iter : hBins) {
     iter = fmaxf(iter, min);
     iter = (iter - min) / -min;
