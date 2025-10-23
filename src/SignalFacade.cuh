@@ -10,8 +10,7 @@
 
 class SignalFacade {
 public:
-  SignalFacade(int bufferSize, int sampleRate, int numBars, int height,
-               int width);
+  SignalFacade(int bufferSize, int sampleRate, int numBars, int height);
   ~SignalFacade();
   void soundToBar();
 

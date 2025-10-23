@@ -3,10 +3,10 @@
 #include "SignalFacade.cuh"
 
 SignalFacade::SignalFacade(int bufferSize, int sampleRate, int numBars,
-                           int width, int height)
+                           int height)
     : recorder(bufferSize, sampleRate), windowFunction(bufferSize),
       barManager(numBars, bufferSize, sampleRate, height),
-      renderer(width, height), bufferSize(bufferSize), sampleRate(sampleRate),
+      renderer(numBars, height), bufferSize(bufferSize), sampleRate(sampleRate),
       numBars(numBars), hInput(bufferSize), bars(numBars) {
 
   cufftPlan1d(&plan, bufferSize, CUFFT_R2C, 1);

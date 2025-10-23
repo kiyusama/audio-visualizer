@@ -49,10 +49,12 @@ void BarManager::toBarHeight(cufftComplex *dOutput, std::vector<int> &bars) {
   // std::cout << hBins[0] << std::endl;
 
   // 0-1に正規化
-  constexpr float min = -80;
+  constexpr float min = -80.0f;
+  constexpr float max = -20.0f;
   for (auto &iter : hBins) {
     iter = fmaxf(iter, min);
-    iter = (iter - min) / -min;
+    iter = fminf(iter, max);
+    iter = (iter - min) / (max - min);
   }
 
   // バーの高さへ変換
