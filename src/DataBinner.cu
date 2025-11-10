@@ -17,7 +17,7 @@ DataBinner::~DataBinner() { cudaFree(dBinningOffsets); }
 
 void DataBinner::setupBinningOffsets() {
   // 可視化する周波数の最小値最大値
-  constexpr float fMin = 20.0f;
+  constexpr float fMin = 100.0f;
   constexpr float fMax = 20000.0f;
   float dF = static_cast<float>(sampleRate) / static_cast<float>(bufferSize);
 
@@ -35,8 +35,8 @@ void DataBinner::setupBinningOffsets() {
              sizeof(int) * (numBars + 1), cudaMemcpyHostToDevice);
 }
 
-__global__ void binningKernel(const float *dPowerSpectrums, float *dBins,
-                              const int *dBinningOffsets, int numBars) {
+__global__ void applyBinningKernel(const float *dPowerSpectrums, float *dBins,
+                                   const int *dBinningOffsets, int numBars) {
   int idx = blockIdx.x * blockDim.x + threadIdx.x;
   if (idx >= numBars)
     return;
@@ -59,6 +59,6 @@ __global__ void binningKernel(const float *dPowerSpectrums, float *dBins,
 
 void DataBinner::applyBinning(const float *dPowerSpectrums, float *dBins) {
 
-  binningKernel<<<gridSize, blockSize>>>(dPowerSpectrums, dBins,
-                                         dBinningOffsets, numBars);
+  applyBinningKernel<<<gridSize, blockSize>>>(dPowerSpectrums, dBins,
+                                              dBinningOffsets, numBars);
 }

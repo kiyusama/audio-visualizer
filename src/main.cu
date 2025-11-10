@@ -2,7 +2,7 @@
 
 int main() {
   constexpr int BUFFER_SIZE = 1024;
-  constexpr int SAMPLE_RATE = 48000;
+  constexpr int SAMPLE_RATE = 44100;
   constexpr int WIDTH = 200;
   constexpr int HEIGHT = 30;
 
