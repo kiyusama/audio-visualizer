@@ -8,7 +8,7 @@
 BarManager::BarManager(int numBars, int bufferSize, int sampleRate, int height)
     : numBars(numBars), bufferSize(bufferSize), sampleRate(sampleRate),
       height(height), powerCalculator(bufferSize),
-      dataBinner(numBars, bufferSize, sampleRate) {
+      dataBinner(numBars, bufferSize, sampleRate), hBinsOld(numBars) {
 
   blockSize = 256;
   gridSize = (numBars + blockSize - 1) / blockSize;
@@ -42,6 +42,8 @@ void BarManager::toBarHeight(cufftComplex *dOutput, std::vector<int> &bars) {
   toDecibel(dBins);
 
   // test用
+  // 本当はGPU上でやった方がいい
+  // ここらへん後で改修
   std::vector<float> hBins(numBars);
   cudaMemcpy(hBins.data(), dBins, sizeof(float) * numBars,
              cudaMemcpyDeviceToHost);
@@ -56,6 +58,15 @@ void BarManager::toBarHeight(cufftComplex *dOutput, std::vector<int> &bars) {
     iter = fminf(iter, max);
     iter = (iter - min) / (max - min);
   }
+
+  // 減衰
+  float decay = 0.90f;
+  for (int i = 0; i < numBars; ++i) {
+    if (hBins[i] < hBinsOld[i]) {
+      hBins[i] = hBinsOld[i] * decay;
+    }
+  }
+  hBinsOld = hBins;
 
   // バーの高さへ変換
   std::transform(hBins.begin(), hBins.end(), bars.begin(),

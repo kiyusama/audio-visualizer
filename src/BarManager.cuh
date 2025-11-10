@@ -23,6 +23,7 @@ private:
   float *dBins;
   PowerCalculator powerCalculator;
   DataBinner dataBinner;
+  std::vector<float> hBinsOld;
 
   void toDecibel(float *dBins);
 };
