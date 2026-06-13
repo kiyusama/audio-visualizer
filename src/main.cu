@@ -1,14 +1,21 @@
 #include "SignalFacade.cuh"
+#include <ncurses.h>
 
-int main() {
+int main()
+{
   constexpr int BUFFER_SIZE = 1024;
   constexpr int SAMPLE_RATE = 44100;
-  constexpr int WIDTH = 150;
-  constexpr int HEIGHT = 30;
 
-  SignalFacade signalFacede(BUFFER_SIZE, SAMPLE_RATE, WIDTH, HEIGHT);
+  initscr();
+  noecho();
+  curs_set(FALSE);
+  int width = COLS;
+  int height = LINES;
 
-  while (true) {
+  SignalFacade signalFacede(BUFFER_SIZE, SAMPLE_RATE, width, height);
+
+  while (true)
+  {
     signalFacede.soundToBar();
   }
 }
