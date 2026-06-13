@@ -17,7 +17,7 @@ set(NCURSES_INSTALL_DIR ${CMAKE_BINARY_DIR}/ncurses-install)
 ExternalProject_Add(ncurses
     URL https://ftp.gnu.org/pub/gnu/ncurses/ncurses-6.4.tar.gz
     PREFIX ${CMAKE_BINARY_DIR}/ncurses
-    CONFIGURE_COMMAND CC=${CMAKE_C_COMPILER} CXX=${CMAKE_CXX_COMPILER} <SOURCE_DIR>/configure --prefix=${NCURSES_INSTALL_DIR} --with-shared --without-debug --without-cxx
+    CONFIGURE_COMMAND CC=${CMAKE_C_COMPILER} CXX=${CMAKE_CXX_COMPILER} <SOURCE_DIR>/configure --prefix=${NCURSES_INSTALL_DIR} --with-shared --without-debug --without-cxx --enable-widec
     BUILD_COMMAND make
     INSTALL_COMMAND make install
 )
@@ -46,11 +46,12 @@ target_include_directories(${PROJECT_NAME} PRIVATE
   ${PROJECT_SOURCE_DIR}/src
   ${CUDAToolkit_INCLUDE_DIRS}
   ${NCURSES_INSTALL_DIR}/include
+  ${NCURSES_INSTALL_DIR}/include/ncursesw
 )
 target_link_libraries(${PROJECT_NAME} PRIVATE
   CUDA::cufft
   CUDA::cudart
   ${PULSE_LIBRARIES}
-  ${NCURSES_INSTALL_DIR}/lib/libncurses.so
+  ${NCURSES_INSTALL_DIR}/lib/libncursesw.so
 )
 
