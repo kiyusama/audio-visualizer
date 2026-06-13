@@ -10,7 +10,7 @@ Recorder::Recorder(int bufferSize, uint32_t sampleRate) {
   attr.tlength = (uint32_t)-1;
   attr.prebuf = (uint32_t)-1;
   attr.minreq = (uint32_t)-1;
-  attr.fragsize = bufferSize * sizeof(int16_t);
+  attr.fragsize = bufferSize * sizeof(float);
 
   ss = {.format = PA_SAMPLE_FLOAT32LE, .rate = sampleRate, .channels = 1};
   s = pa_simple_new(NULL, "audio-visualizer", PA_STREAM_RECORD,
@@ -21,5 +21,5 @@ Recorder::Recorder(int bufferSize, uint32_t sampleRate) {
 Recorder::~Recorder() { pa_simple_free(s); }
 
 void Recorder::read(std::vector<float> &buffer) {
-  pa_simple_read(s, buffer.data(), buffer.size() * sizeof(int16_t), &error);
+  pa_simple_read(s, buffer.data(), buffer.size() * sizeof(float), &error);
 }
