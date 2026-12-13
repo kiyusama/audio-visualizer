@@ -1,0 +1,31 @@
+{
+  "name": "C++ CUDA",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".."
+  },
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "zsh",
+        "cmake.buildDirectory": "${workspaceFolder}/build"
+      },
+      "extensions": [
+        "ms-vscode.cpptools",
+        "ms-vscode.cmake-tools"
+      ]
+    }
+  },
+  "runArgs": [
+    "--gpus",
+    "all"
+  ],
+  "mounts": [
+    "source=${localEnv:XDG_RUNTIME_DIR}/pulse/native,target=/tmp/pulse-native,type=bind"
+  ],
+  "containerEnv": {
+    "PULSE_SERVER": "unix:/tmp/pulse-native"
+  },
+  "remoteUser": "ubuntu",
+  "postCreateCommand": "cmake -S . -B build"
+}
